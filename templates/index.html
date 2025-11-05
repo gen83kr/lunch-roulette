@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Treetive의 점심고민 해결 룰렛</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo-container">
+                <img src="{{ url_for('static', filename='images/logo.png') }}" alt="Treetive Logo" class="logo" id="logo">
+            </div>
+            <h1>Treetive의 점심고민 해결 룰렛</h1>
+            <div class="weather-info" id="weather-info">
+                <span class="weather-icon" id="weather-icon"></span>
+                <span class="weather-temp" id="weather-temp"></span>
+                <span class="weather-desc" id="weather-desc"></span>
+            </div>
+            <div class="weather-message" id="weather-message">
+                <p id="weather-message-text"></p>
+            </div>
+        </header>
+
+        <main>
+            <!-- 사용자 상태 선택 섹션 -->
+            <section class="user-state-section">
+                <h3>나의 상태를 선택해주세요:</h3>
+                <div class="state-options">
+                    <label class="state-card" id="state-normal">
+                        <input type="radio" name="user-state" value="normal" checked>
+                        <div class="state-content">
+                            <span class="state-icon">😊</span>
+                            <span class="state-label">일반</span>
+                        </div>
+                    </label>
+                    <label class="state-card" id="state-diet">
+                        <input type="radio" name="user-state" value="diet">
+                        <div class="state-content">
+                            <span class="state-icon">🥗</span>
+                            <span class="state-label">다이어트 중</span>
+                        </div>
+                    </label>
+                    <label class="state-card" id="state-hangover">
+                        <input type="radio" name="user-state" value="hangover">
+                        <div class="state-content">
+                            <span class="state-icon">🍲</span>
+                            <span class="state-label">숙취 해소 필요</span>
+                        </div>
+                    </label>
+                </div>
+            </section>
+
+            <!-- 룰렛 섹션 -->
+            <section class="roulette-section">
+                <div class="roulette-container">
+                    <canvas id="roulette-canvas" width="500" height="500"></canvas>
+                    <div class="roulette-pointer"></div>
+                    <button class="spin-button" id="spin-button">룰렛 돌리기</button>
+                </div>
+
+                <!-- 옵션 -->
+                <div class="options">
+                    <div class="option-group">
+                        <label>
+                            <input type="checkbox" id="prevent-duplicates">
+                            <span>최근 방문한 식당 제외</span>
+                        </label>
+                    </div>
+
+                    <div class="option-group">
+                        <label for="max-distance">최대 거리:</label>
+                        <select id="max-distance">
+                            <option value="300">300m</option>
+                            <option value="500" selected>500m</option>
+                        </select>
+                    </div>
+
+                    <div class="option-group">
+                        <label>제외할 카테고리:</label>
+                        <div class="category-filters">
+                            <label>
+                                <input type="checkbox" class="category-filter" value="국물요리">
+                                <span>국물요리</span>
+                            </label>
+                            <label>
+                                <input type="checkbox" class="category-filter" value="시원한음식">
+                                <span>시원한음식</span>
+                            </label>
+                            <label>
+                                <input type="checkbox" class="category-filter" value="면요리">
+                                <span>면요리</span>
+                            </label>
+                            <label>
+                                <input type="checkbox" class="category-filter" value="전부침개">
+                                <span>전/부침개</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 결과 섹션 -->
+            <section class="result-section" id="result-section" style="display: none;">
+                <div class="result-card">
+                    <h2 class="result-title">오늘의 점심!</h2>
+                    <div class="result-status" id="result-status"></div>
+                    <div class="restaurant-info">
+                        <h3 class="restaurant-name" id="result-name"></h3>
+                        <p class="restaurant-distance" id="result-distance"></p>
+                        <p class="restaurant-address" id="result-address"></p>
+                        <p class="restaurant-phone" id="result-phone"></p>
+                        <div class="restaurant-categories" id="result-categories"></div>
+                        <div class="recommendation-reasons" id="result-reasons"></div>
+                    </div>
+                    <div class="result-actions">
+                        <a href="#" class="btn btn-map" id="result-map-link" target="_blank">지도 보기</a>
+                        <a href="#" class="btn btn-call" id="result-call-link">전화 걸기</a>
+                        <button class="btn btn-retry" id="retry-button">다시 돌리기</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 탭 네비게이션 -->
+            <section class="tabs-section">
+                <div class="tabs">
+                    <button class="tab-button active" data-tab="history">최근 방문</button>
+                    <button class="tab-button" data-tab="stats">통계</button>
+                    <button class="tab-button" data-tab="settings">설정</button>
+                </div>
+
+                <!-- 히스토리 탭 -->
+                <div class="tab-content active" id="history-tab">
+                    <div class="history-list" id="history-list">
+                        <p class="empty-message">아직 방문 기록이 없습니다.</p>
+                    </div>
+                </div>
+
+                <!-- 통계 탭 -->
+                <div class="tab-content" id="stats-tab">
+                    <div class="stats-container">
+                        <div class="stats-summary">
+                            <div class="stat-item">
+                                <span class="stat-label">총 방문</span>
+                                <span class="stat-value" id="total-visits">0</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">다른 식당</span>
+                                <span class="stat-value" id="unique-restaurants">0</span>
+                            </div>
+                        </div>
+                        <h3>Top 5 식당</h3>
+                        <div class="top-restaurants" id="top-restaurants">
+                            <p class="empty-message">통계 데이터가 없습니다.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 설정 탭 -->
+                <div class="tab-content" id="settings-tab">
+                    <div class="settings-container">
+                        <h3>식당 정보 관리</h3>
+                        <p>마지막 업데이트: <span id="last-update">알 수 없음</span></p>
+                        <button class="btn btn-refresh" id="refresh-button">수동 갱신</button>
+                        <p class="info-text">매일 오전 9시에 자동으로 식당 정보가 업데이트됩니다.</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <p>Made with ❤️ for Treetive lunch lovers</p>
+        </footer>
+    </div>
+
+    <!-- 삭제 확인 모달 -->
+    <div class="modal" id="delete-modal" style="display: none;">
+        <div class="modal-content">
+            <h3>정말 삭제하시겠습니까?</h3>
+            <p id="delete-modal-text">이 방문 기록을 삭제하시겠습니까?</p>
+            <div class="modal-actions">
+                <button class="btn btn-cancel" id="modal-cancel">취소</button>
+                <button class="btn btn-confirm" id="modal-confirm">삭제</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
